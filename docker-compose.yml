@@ -12,16 +12,31 @@ services:
       - "5431:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    mem_limit: 250m
+    cpus: 0.5
+
+  redis:
+    image: redis:7-alpine
+    container_name: url-short-go_redis_container
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data_url_short_go:/data
+    mem_limit: 50m
+    cpus: 0.2
 
   backend:
     build: .
-    container_name: url-short-go_backend_container
-    restart: always
     ports:
       - "8080:4000"
+    mem_limit: 400m
+    cpus: 1.0
     depends_on:
       - postgres
+      - redis
 
 volumes:
   postgres_data:
+  redis_data_url_short_go:
 
