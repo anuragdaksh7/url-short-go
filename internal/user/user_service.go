@@ -55,20 +55,28 @@ func (s *service) LoginUser(c context.Context, req *LoginReq) (*LoginRes, error)
 	}
 
 	var user model.User
-	config.DB.First(&user, "email = ?", req.Email)
 
-	if user.ID == 0 {
-		return nil, errors.New("user not found")
+	result := config.DB.WithContext(c).First(&user, "email = ?", req.Email)
+
+	if result.Error != nil {
+		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+			return nil, errors.New("invalid email or password")
+		}
+		return nil, result.Error
 	}
 
-	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password))
+	err = bcrypt.CompareHashAndPassword(
+		[]byte(user.Password),
+		[]byte(req.Password),
+	)
 	if err != nil {
-		return nil, err
+		return nil, errors.New("invalid email or password")
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"id":  user.ID,
-		"exp": time.Now().Add(time.Hour * 24 * 30).Unix(),
+		"id":    user.ID,
+		"email": user.Email,
+		"exp":   time.Now().Add(24 * time.Hour).Unix(),
 	})
 
 	tokenString, err := token.SignedString([]byte(_config.JwtSecret))

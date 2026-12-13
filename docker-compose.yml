@@ -2,7 +2,7 @@
 services:
   postgres:
     image: postgres:17
-    container_name: url-short-go_postgres_container
+    container_name: postgres
     restart: always
     environment:
       POSTGRES_USER: root
@@ -17,7 +17,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: url-short-go_redis_container
+    container_name: redis
     restart: always
     ports:
       - "6379:6379"
