@@ -2,6 +2,7 @@ package config
 
 import (
 	"log"
+	"time"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -21,5 +22,14 @@ func ConnectDB() {
 	if err != nil {
 		panic("failed to connect database")
 	}
+
+	sqlDB, err := DB.DB()
+	if err != nil {
+		panic(err)
+	}
+
+	sqlDB.SetMaxOpenConns(50)
+	sqlDB.SetMaxIdleConns(20)
+	sqlDB.SetConnMaxLifetime(time.Hour)
 	log.Println("DB connected")
 }
