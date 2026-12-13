@@ -24,7 +24,7 @@ func NewService() Service {
 
 func (s *service) CreateLink(c context.Context, req *CreateLinkReq, userID uint) (*CreateLinkRes, error) {
 	var _link model.Link
-	config.DB.First(&_link, "original_url = ? & user_id = ?", req.OriginalURL, userID)
+	config.DB.First(&_link, "original_url = ? AND user_id = ?", req.OriginalURL, userID)
 
 	if _link.ID != 0 {
 		resp := &CreateLinkRes{
